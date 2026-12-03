@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Environment Status Dashboard</title>
+  <style>
+    :root { --bg:#f4f6f9; --card:#fff; --ink:#1f2933; --muted:#62707d; --line:#e1e5ea;
+            --accent:#0b5cad; --go:#1e7d3a; --caution:#b26a00; --nogo:#b42318; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:#0f2742; color:#fff; padding:18px 28px; }
+    header h1 { margin:0; font-size:20px; font-weight:600; }
+    header p { margin:4px 0 0; color:#b8c4d1; font-size:13px; }
+    main { max-width:1080px; margin:24px auto; padding:0 20px; }
+    form { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; background:var(--card);
+           padding:16px; border:1px solid var(--line); border-radius:8px; }
+    label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:4px; }
+    input, select { padding:8px 10px; border:1px solid #c5ccd4; border-radius:6px; font-size:14px; }
+    button { padding:9px 16px; border:0; border-radius:6px; background:var(--accent); color:#fff;
+             font-size:14px; cursor:pointer; }
+    button.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+    .or { color:var(--muted); font-size:12px; padding-bottom:10px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 18px; }
+    .card h2 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+    dl { display:grid; grid-template-columns: 110px 1fr; margin:0; gap:6px 10px; font-size:14px; }
+    dt { color:var(--muted); }  dd { margin:0; }
+    .big { font-size:34px; font-weight:600; }
+    .verdict { display:inline-block; padding:6px 14px; border-radius:6px; color:#fff; font-weight:700; font-size:18px; }
+    .GO { background:var(--go); } .CAUTION { background:var(--caution); } .NO-GO { background:var(--nogo); }
+    .sev { font-weight:600; font-size:12px; padding:2px 7px; border-radius:4px; color:#fff; margin-right:6px; }
+    ul.findings { list-style:none; padding:0; margin:12px 0 0; }
+    ul.findings li { padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; font-size:12px; }
+    td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+    .error { background:#fdecea; border:1px solid #f5c2bd; color:var(--nogo); padding:12px 16px; border-radius:8px; margin-top:16px; }
+    .wide { grid-column: 1 / -1; }
+    footer { text-align:center; color:var(--muted); font-size:12px; margin:28px 0; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Site Environment Status Dashboard</h1>
+  <p>Pre-provisioning environmental context for network sites &middot; ipapi.co &middot; ipwho.is &middot; Open-Meteo</p>
+</header>
+<main>
+  <form method="get" action="/">
+    <label>Public IP address
+      <input name="ip" value="{{ ip }}" placeholder="e.g. 8.8.8.8">
+    </label>
+    <span class="or">or</span>
+    <label>Site / city name
+      <input name="place" value="{{ place }}" placeholder="e.g. Makati City">
+    </label>
+    <label>Forecast
+      <select name="days">
+        {% for n in [1,3,5,7] %}<option value="{{ n }}" {% if n == days %}selected{% endif %}>{{ n }} day{{ 's' if n > 1 }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Check site</button>
+    <button type="submit" name="self" value="1" class="secondary"
+            onclick="this.form.ip.value='';this.form.place.value='';">Use my public IP</button>
+  </form>
+
+  {% if error %}<div class="error"><strong>Error:</strong> {{ error }}</div>{% endif %}
+
+  {% if report %}
+  {% set loc = report.location %}{% set cur = report.weather.current %}{% set a = report.assessment %}
+  <div class="grid">
+    <section class="card">
+      <h2>Provisioning readiness</h2>
+      <span class="verdict {{ a.verdict }}">{{ a.verdict }}</span>
+      <ul class="findings">
+        {% for f in a.findings %}
+        <li><span class="sev {{ f.severity }}">{{ f.severity }}</span><strong>{{ f.category }}:</strong> {{ f.message }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Site location</h2>
+      <dl>
+        <dt>Site</dt><dd>{{ report.location_label }}</dd>
+        <dt>Coordinates</dt><dd>{{ '%.4f'|format(loc.latitude) }}, {{ '%.4f'|format(loc.longitude) }}</dd>
+        <dt>Timezone</dt><dd>{{ loc.timezone or report.weather.timezone }}</dd>
+        {% if loc.ip %}
+        <dt>Public IP</dt><dd>{{ loc.ip }}</dd>
+        <dt>ISP</dt><dd>{{ loc.isp or '-' }}</dd>
+        <dt>ASN</dt><dd>{{ loc.asn or '-' }}</dd>
+        {% endif %}
+        <dt>Source</dt><dd>{{ loc.source }}</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Current conditions</h2>
+      <div class="big">{{ '%.1f'|format(cur.temperature_c) }}&deg;C</div>
+      <p style="margin:2px 0 12px">{{ cur.description }} &middot; feels like {{ '%.1f'|format(cur.feels_like_c) }}&deg;C</p>
+      <dl>
+        <dt>Humidity</dt><dd>{{ cur.humidity_pct|round|int }}%</dd>
+        <dt>Wind</dt><dd>{{ cur.wind_speed_kmh|round|int }} km/h (gusts {{ cur.wind_gusts_kmh|round|int }})</dd>
+        <dt>Precipitation</dt><dd>{{ cur.precipitation_mm }} mm</dd>
+        <dt>Observed</dt><dd>{{ cur.time }}</dd>
+      </dl>
+    </section>
+
+    <section class="card wide">
+      <h2>Forecast</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Conditions</th><th class="num">Min &deg;C</th><th class="num">Max &deg;C</th>
+          <th class="num">Rain chance</th><th class="num">Rain mm</th><th class="num">Max gusts km/h</th><th>Sunrise</th><th>Sunset</th></tr></thead>
+        <tbody>
+        {% for d in report.weather.daily %}
+          <tr><td>{{ d.date }}</td><td>{{ d.description }}</td>
+            <td class="num">{{ d.temp_min_c|round|int }}</td><td class="num">{{ d.temp_max_c|round|int }}</td>
+            <td class="num">{{ d.precip_probability_pct|round|int }}%</td><td class="num">{{ d.precip_sum_mm }}</td>
+            <td class="num">{{ d.wind_gusts_max_kmh|round|int }}</td>
+            <td>{{ d.sunrise[11:] }}</td><td>{{ d.sunset[11:] }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+  <p style="color:var(--muted);font-size:12px">Generated {{ report.generated_at }} &middot;
+     <a href="/api/site?ip={{ ip }}&place={{ place|urlencode }}&days={{ days }}">View as JSON</a></p>
+  {% endif %}
+</main>
+<footer>Multi-API Environment Status Dashboard v{{ version }} &middot; IT26210 DEVASC Final Project</footer>
+</body>
+</html>
