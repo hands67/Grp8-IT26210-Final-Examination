@@ -70,7 +70,8 @@ pipeline {
         }
 
         stage('Package') {
-            when { branch 'main' }
+            // GIT_BRANCH is 'origin/main' in a normal Pipeline job; BRANCH_NAME is 'main' in multibranch.
+            when { expression { (env.GIT_BRANCH ?: env.BRANCH_NAME ?: '').endsWith('main') } }
             steps {
                 sh 'tar --exclude=.venv --exclude=.git -czf site-dashboard-${BUILD_NUMBER}.tar.gz site_dashboard requirements.txt README.md'
                 archiveArtifacts artifacts: 'site-dashboard-*.tar.gz, coverage.xml', fingerprint: true
