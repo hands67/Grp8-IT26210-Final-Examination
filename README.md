@@ -7,7 +7,7 @@ Give it a site's **public IP address** or **city name**. The dashboard returns:
 - **Where the site is**: city, region, country, coordinates, timezone, ISP and ASN
 - **Current weather**: temperature, humidity, wind and gusts, precipitation
 - **A 1–7 day forecast**: rain chance, max gusts, sunrise and sunset (work-window planning)
-- **A provisioning readiness verdict**: `GO`, `CAUTION` or `NO-GO`, plus specific advice (e.g. *"Gusts up to 65 km/h: unsafe for antenna alignment"*)
+- **A provisioning readiness verdict**: `GO`, `CAUTION` or `NO-GO`, plus specific advice (e.g. _"Gusts up to 65 km/h: unsafe for antenna alignment"_)
 
 The dashboard runs as a **CLI** and as a **web dashboard**. Both use the same core code and also expose a JSON REST endpoint.
 
@@ -15,12 +15,12 @@ The dashboard runs as a **CLI** and as a **web dashboard**. Both use the same co
 
 ## APIs integrated
 
-| API | Purpose | Endpoint | Auth |
-|---|---|---|---|
-| [ipapi.co](https://ipapi.co/api/) | IP → location, ISP, ASN (primary) | `https://ipapi.co/{ip}/json/` | none (free tier) |
-| [ipwho.is](https://ipwho.is/) | IP geolocation (automatic fallback) | `https://ipwho.is/{ip}` | none |
-| [Open-Meteo Forecast](https://open-meteo.com/en/docs) | Current weather and daily forecast | `https://api.open-meteo.com/v1/forecast` | none |
-| [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | City/site name → coordinates | `https://geocoding-api.open-meteo.com/v1/search` | none |
+| API                                                                  | Purpose                             | Endpoint                                         | Auth             |
+| -------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------ | ---------------- |
+| [ipapi.co](https://ipapi.co/api/)                                    | IP → location, ISP, ASN (primary)   | `https://ipapi.co/{ip}/json/`                    | none (free tier) |
+| [ipwho.is](https://ipwho.is/)                                        | IP geolocation (automatic fallback) | `https://ipwho.is/{ip}`                          | none             |
+| [Open-Meteo Forecast](https://open-meteo.com/en/docs)                | Current weather and daily forecast  | `https://api.open-meteo.com/v1/forecast`         | none             |
+| [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | City/site name → coordinates        | `https://geocoding-api.open-meteo.com/v1/search` | none             |
 
 None of these APIs needs a key, so the project runs right after cloning and no secrets end up in the repository.
 
@@ -120,22 +120,22 @@ Sample output:
 python -m site_dashboard --web            # http://127.0.0.1:5000
 ```
 
-| Route | Description |
-|---|---|
-| `GET /` | Dashboard form |
-| `GET /?ip=8.8.8.8` / `GET /?place=Davao&days=5` | Dashboard for a site |
-| `GET /api/site?ip=…` or `?place=…` | Same report as JSON (400 on bad input, 502 on upstream failure) |
-| `GET /health` | Liveness check (used by the Jenkins smoke test) |
+| Route                                           | Description                                                     |
+| ----------------------------------------------- | --------------------------------------------------------------- |
+| `GET /`                                         | Dashboard form                                                  |
+| `GET /?ip=8.8.8.8` / `GET /?place=Davao&days=5` | Dashboard for a site                                            |
+| `GET /api/site?ip=…` or `?place=…`              | Same report as JSON (400 on bad input, 502 on upstream failure) |
+| `GET /health`                                   | Liveness check (used by the Jenkins smoke test)                 |
 
 ## Readiness rules
 
-| Condition | Threshold | Severity |
-|---|---|---|
-| Thunderstorm now or forecast today (WMO 95/96/99) | any | NO-GO |
-| Wind gusts | ≥ 60 km/h / ≥ 40 km/h | NO-GO / CAUTION |
-| Rain probability today | ≥ 80 % / ≥ 50 % | NO-GO / CAUTION |
-| Temperature | ≥ 35 °C or ≤ 0 °C | CAUTION |
-| Relative humidity | ≥ 85 % | CAUTION |
+| Condition                                         | Threshold             | Severity        |
+| ------------------------------------------------- | --------------------- | --------------- |
+| Thunderstorm now or forecast today (WMO 95/96/99) | any                   | NO-GO           |
+| Wind gusts                                        | ≥ 60 km/h / ≥ 40 km/h | NO-GO / CAUTION |
+| Rain probability today                            | ≥ 80 % / ≥ 50 %       | NO-GO / CAUTION |
+| Temperature                                       | ≥ 35 °C or ≤ 0 °C     | CAUTION         |
+| Relative humidity                                 | ≥ 85 %                | CAUTION         |
 
 The overall verdict is the most severe finding. The thresholds are constants in `site_dashboard/assessment.py`.
 
@@ -170,7 +170,7 @@ The `Jenkinsfile` defines a declarative pipeline that runs on every push to GitH
 5. **Smoke test**: starts the web app and checks `/health`
 6. **Package** (main branch only): archives a `.tar.gz` build artifact
 
-Setup: create a *Pipeline* job → *Pipeline script from SCM* → Git → the repository URL → script path `Jenkinsfile`. Then add a GitHub webhook pointing to `http://<jenkins-host>:8080/github-webhook/`.
+Setup: create a _Pipeline_ job → _Pipeline script from SCM_ → Git → the repository URL → script path `Jenkinsfile`. Then add a GitHub webhook pointing to `http://<jenkins-host>:8080/github-webhook/`.
 
 ## Limitations
 
@@ -181,13 +181,13 @@ Setup: create a *Pipeline* job → *Pipeline script from SCM* → Git → the re
 
 ## Team
 
-| Member | Role |
-|---|---|
-| _Name_ | Scrum Leader |
-| _Name_ | Lead Python Developer |
-| _Name_ | API Integration Specialist |
+| Member | Role                          |
+| ------ | ----------------------------- |
+| _Name_ | Scrum Leader                  |
+| _Name_ | Lead Python Developer         |
+| _Name_ | API Integration Specialist    |
 | _Name_ | QA / Testing & CI/CD Engineer |
-| _Name_ | Recorder / Documentation |
+| _Name_ | Recorder / Documentation      |
 
 ## License
 
