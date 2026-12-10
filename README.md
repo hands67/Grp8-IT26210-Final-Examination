@@ -190,3 +190,5 @@ Setup: create a _Pipeline_ job → _Pipeline script from SCM_ → Git → the re
 ## License
 
 MIT. Built for educational purposes.
+
+
