@@ -181,13 +181,11 @@ Setup: create a _Pipeline_ job → _Pipeline script from SCM_ → Git → the re
 
 ## Team
 
-| Member | Role                          |
-| ------ | ----------------------------- |
-| _Name_ | Scrum Leader                  |
-| _Name_ | Lead Python Developer         |
-| _Name_ | API Integration Specialist    |
-| _Name_ | QA / Testing & CI/CD Engineer |
-| _Name_ | Recorder / Documentation      |
+| Member               | Role                                           |
+| -------------------- | ---------------------------------------------- |
+| Hans Andrew Luceni   | Scrum Leader, Recorder & Lead Python Developer |
+| Sean Dadri Fernandez | API Integration Specialist                     |
+| Timothy Panol        | QA, CI/CD & Web UI Engineer                    |
 
 ## License
 
