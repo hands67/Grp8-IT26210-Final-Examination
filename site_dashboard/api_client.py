@@ -71,5 +71,6 @@ def get_json(service, url, params=None, timeout=DEFAULT_TIMEOUT,
 
         if attempt < retries:
             time.sleep(0.5 * (2 ** attempt))  # 0.5s, 1s, 2s ...
+         
 
     raise last_error
