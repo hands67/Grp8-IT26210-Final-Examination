@@ -1,6 +1,7 @@
 // Jenkins declarative pipeline for the Multi-API Environment Status Dashboard.
 // Triggered on every push to GitHub (GitHub webhook -> /github-webhook/),
 // with SCM polling as a fallback when the webhook cannot reach Jenkins.
+//JENKINSFILES
 pipeline {
     agent any
 
